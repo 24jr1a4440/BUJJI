@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=22 <25"
   },
-  "workspaces": ["client", "server"],
+  "workspaces": ["client"],
   "scripts": {
     "build": "npm run build --workspace=client"
   }
