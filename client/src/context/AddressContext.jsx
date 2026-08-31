@@ -1,57 +1,52 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { loadAddresses, createAddress, updateAddress, deleteAddress } from "../api/addressApi";
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AddressContext = createContext();
 
-export function AddressProvider({ children }) {
-  const [addresses, setAddresses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    async function loadAddresses() {
-      try {
-        const result = await fetchAddresses();
-        setAddresses(result);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadAddresses();
-  }, []);
-
-  const addAddress = async (address) => {
-    const created = await createAddress(address);
-    setAddresses((prev) => [...prev, created]);
-  };
-
-  const editAddress = async (id, address) => {
-    const updated = await updateAddress(id, address);
-    setAddresses((prev) => prev.map((item) => (item._id === id ? updated : item)));
-  };
-
-  const removeAddress = async (id) => {
-    await deleteAddress(id);
-    setAddresses((prev) => prev.filter((item) => item._id !== id));
-  };
-
-  return (
-    <AddressContext.Provider
-      value={{
-        addresses,
-        loading,
-        error,
-        addAddress,
-        editAddress,
-        removeAddress,
-      }}
-    >
-      {children}
-    </AddressContext.Provider>
-  );
+export function useAddress() {
+  return useContext(AddressContext);
 }
 
-export const useAddress = () => useContext(AddressContext);
+const LOCATION_STORAGE_KEY = 'quickmart_location';
+const RADIUS_STORAGE_KEY = 'quickmart_radius';
+
+function initializeState() {
+  try {
+    const storedLocation = localStorage.getItem(LOCATION_STORAGE_KEY);
+    return storedLocation ? JSON.parse(storedLocation) : null;
+  } catch (error) {
+    console.error('Error reading location from localStorage', error);
+    return null;
+  }
+}
+
+function initializeRadius() {
+  try {
+    const storedRadius = localStorage.getItem(RADIUS_STORAGE_KEY);
+    // Default to 5 if not found or invalid
+    return storedRadius ? JSON.parse(storedRadius) : 5;
+  } catch (error) {
+    console.error('Error reading radius from localStorage', error);
+    return 5;
+  }
+}
+
+export function AddressProvider({ children }) {
+  const [deliveryLocation, setDeliveryLocation] = useState(initializeState);
+  const [deliveryRadius, setDeliveryRadius] = useState(initializeRadius);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(deliveryLocation));
+      localStorage.setItem(RADIUS_STORAGE_KEY, JSON.stringify(deliveryRadius));
+    } catch (error) {
+      console.error('Error saving location to localStorage', error);
+    }
+  }, [deliveryLocation, deliveryRadius]);
+
+  const value = {
+    deliveryLocation, setDeliveryLocation,
+    deliveryRadius, setDeliveryRadius
+  };
+
+  return <AddressContext.Provider value={value}>{children}</AddressContext.Provider>;
+}

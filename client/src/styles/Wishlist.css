@@ -1,10 +1,25 @@
-.wishlistPage {
+.wishlist-container {
   padding: 30px;
 }
 
-.wishlistPage h1 {
-  color: #16a34a;
+.wishlist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 20px;
+}
+
+.wishlist-title {
+  color: #16a34a;
+}
+
+.clear-wishlist-btn {
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
 .wishlistGrid {

@@ -1,4 +1,7 @@
 node_modules/
+.npm-cache/
 .env
 dist/
+.vercel/
 .vscode/
+server/dev.*.log

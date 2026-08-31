@@ -1,45 +1,56 @@
+import React from "react";
 import { useNavigate } from "react-router-dom";
-import { FaHeart } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
+import "../styles/ProductCard.css";
 
-function ProductCard({ product }){
+function ProductCard({ product, showMoveToCart = false }) {
+  const navigate = useNavigate();
+  const { addItem: addToCart } = useCart();
+  const { wishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist();
 
-const navigate = useNavigate();
-const { addToCart } = useCart();
-const { addWishlist } = useWishlist();
+  const isInWishlist = wishlist.some(item => item.id === product.id);
 
-return(
+  const handleMoveToCart = () => {
+    addToCart(product, 1);
+    removeFromWishlist(product.id);
+    // The notification context will show messages for both actions
+  };
 
-<div className="productCard">
-
-<img
-src={product.image}
-alt={product.name}
-onClick={() => navigate(`/product/${product.id}`)}
-/>
-
-<FaHeart
-    className="heart"
-    onClick={() => addWishlist(product)}
-/>
-
-<h3>{product.name}</h3>
-
-<p>₹{product.price}</p>
-
-<button
-onClick={()=>addToCart(product)}
->
-
-ADD
-
-</button>
-
-</div>
-
-);
-
+  return (
+    <div className="product-card">
+      <button
+        className={`product-wishlist-btn ${isInWishlist ? 'active' : ''}`}
+        onClick={() => (isInWishlist ? removeFromWishlist(product.id) : addToWishlist(product))}
+      >
+        ♥
+      </button>
+      <img
+        src={product.image}
+        alt={product.name}
+        className="product-image"
+        onClick={() => navigate(`/product/${product.id}`)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") navigate(`/product/${product.id}`);
+        }}
+      />
+      <div className="product-info">
+        <h3 className="product-name">{product.name}</h3>
+        <p className="product-price">
+          ₹{product.price.toFixed(2)} / {product.unit}
+        </p>
+      </div>
+      {showMoveToCart ? (
+        <button onClick={handleMoveToCart} className="add-to-cart-btn move-to-cart-btn">
+          Move to Cart
+        </button>
+      ) : (
+        <button onClick={() => addToCart(product, 1)} className="add-to-cart-btn">Add to Cart</button>
+      )}
+    </div>
+  );
 }
 
 export default ProductCard;

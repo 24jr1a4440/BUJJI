@@ -1,17 +1,22 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import "../styles/splash.css";
 
 function Splash() {
   const navigate = useNavigate();
+  const { currentUser, loading } = useAuth();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigate("/login");
-    }, 3000);
+    // Wait until the auth state is loaded
+    if (!loading) {
+      const timer = setTimeout(() => {
+        navigate(currentUser ? "/home" : "/login");
+      }, 1500); // Keep splash for 1.5s for branding
 
-    return () => clearTimeout(timer);
-  }, [navigate]);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, currentUser, navigate]);
 
   return (
     <div className="splash">

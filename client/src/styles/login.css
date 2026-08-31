@@ -73,6 +73,13 @@ input {
   font-size: 14px;
 }
 
+.successMessage {
+  color: #2e7d32;
+  margin-bottom: 16px;
+  font-size: 14px;
+  text-align: center;
+}
+
 .otpBtn {
   width: 100%;
   padding: 16px;
@@ -88,9 +95,48 @@ input {
   cursor: pointer;
 }
 
+.inputGroup {
+  display: flex;
+  gap: 10px;
+}
+
+.inputGroup .otpBtn {
+  width: auto;
+  padding: 16px 20px;
+}
+
+.forgotPassword {
+  display: block;
+  text-align: right;
+  margin: -10px 0 15px;
+  font-size: 14px;
+}
+
 .terms {
   margin-top: 20px;
   text-align: center;
   font-size: 13px;
   color: #777;
+}
+
+/* Responsive Styles for Mobile Devices */
+@media (max-width: 768px) {
+  .loginPage {
+    flex-direction: column;
+  }
+
+  .leftSide {
+    display: none; /* Hide the image on smaller screens */
+  }
+
+  .rightSide {
+    padding: 20px;
+    align-items: flex-start; /* Align form to the top */
+    padding-top: 50px;
+  }
+
+  .loginBox {
+    width: 100%;
+    max-width: 400px; /* Keep a max-width for consistency */
+  }
 }
